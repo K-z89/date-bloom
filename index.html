@@ -5,25 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Date Bloom 💘</title>
 <meta name="description" content="Plan cute dates, share a personal poll link, and care for your relationship.">
-<meta name="theme-color" content="#ff8fab">
+<meta name="theme-color" content="#f7ead9">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,800;1,9..144,600&family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-theme="blush" data-style="material">
+<body data-theme="paper" data-style="material">
 <canvas id="petals" aria-hidden="true"></canvas>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <header class="top glass">
   <div class="brand">
-    <svg class="mascot" viewBox="0 0 120 70" aria-hidden="true">
-      <ellipse cx="38" cy="42" rx="26" ry="24" fill="#ffb3c6"/><circle cx="20" cy="22" r="9" fill="#ffb3c6"/><circle cx="56" cy="22" r="9" fill="#ffb3c6"/>
-      <circle cx="30" cy="40" r="3" fill="#40232e"/><circle cx="46" cy="40" r="3" fill="#40232e"/><ellipse cx="24" cy="48" rx="5" ry="3" fill="#ff8fab"/><ellipse cx="52" cy="48" rx="5" ry="3" fill="#ff8fab"/>
-      <path d="M34 49q4 4 8 0" stroke="#40232e" fill="none" stroke-width="2" stroke-linecap="round"/>
-      <ellipse cx="84" cy="42" rx="26" ry="24" fill="#b8c0ff"/><circle cx="66" cy="22" r="9" fill="#b8c0ff"/><circle cx="102" cy="22" r="9" fill="#b8c0ff"/>
-      <circle cx="76" cy="40" r="3" fill="#232946"/><circle cx="92" cy="40" r="3" fill="#232946"/><ellipse cx="70" cy="48" rx="5" ry="3" fill="#ffafcc"/><ellipse cx="98" cy="48" rx="5" ry="3" fill="#ffafcc"/>
-      <path d="M80 49q4 4 8 0" stroke="#232946" fill="none" stroke-width="2" stroke-linecap="round"/>
-      <path d="M60 18c-3-6-14-4-14 3 0 6 8 9 14 14 6-5 14-8 14-14 0-7-11-9-14-3z" fill="#ff4d6d"/>
+    <svg class="mascot" viewBox="0 0 150 92" aria-hidden="true">
+      <!-- blob one: coral, beret, freckles, holds a flower -->
+      <path d="M18 78c-8-22 2-48 24-52 20-4 34 12 32 30-2 20-16 30-30 28-12-1-22 0-26-6z" fill="#f2a18e"/>
+      <path d="M20 34c8-12 34-16 46-6-10 4-34 8-46 6z" fill="#8c2f39"/>
+      <circle cx="66" cy="24" r="4" fill="#8c2f39"/>
+      <circle cx="34" cy="52" r="3.2" fill="#33231d"/><circle cx="56" cy="52" r="3.2" fill="#33231d"/>
+      <circle cx="35" cy="51" r="1" fill="#fff7ea"/><circle cx="57" cy="51" r="1" fill="#fff7ea"/>
+      <g fill="#c96f52"><circle cx="27" cy="60" r="1.3"/><circle cx="31" cy="62" r="1.3"/><circle cx="60" cy="60" r="1.3"/><circle cx="64" cy="62" r="1.3"/></g>
+      <path d="M40 62q5 5 10 1" stroke="#33231d" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M70 66c6 2 10 6 11 12" stroke="#33231d" fill="none" stroke-width="3" stroke-linecap="round"/>
+      <g transform="translate(84 74)"><path d="M0 8V-6" stroke="#4c7a4f" stroke-width="2.4"/><circle cx="0" cy="-10" r="4" fill="#e4572e"/><circle cx="-5" cy="-6" r="3.4" fill="#f2c14e"/><circle cx="5" cy="-6" r="3.4" fill="#f2c14e"/><circle cx="0" cy="-7" r="2.2" fill="#fff7ea"/></g>
+      <!-- blob two: indigo, bow, scarf, sleepy-happy -->
+      <path d="M92 80c-6-24 6-46 26-48 19-2 30 14 27 32-3 18-17 26-30 24-11-1-20-1-23-8z" fill="#7d8cc4"/>
+      <g transform="translate(128 26) rotate(18)"><path d="M0 0-12-7v14zM0 0l12-7v14z" fill="#e4572e"/><circle r="3.4" fill="#8c2f39"/></g>
+      <path d="M104 54q4-4 8 0M126 54q4-4 8 0" stroke="#232946" fill="none" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="102" cy="63" rx="5" ry="3" fill="#f2a18e" opacity=".8"/><ellipse cx="136" cy="63" rx="5" ry="3" fill="#f2a18e" opacity=".8"/>
+      <path d="M114 64q5 4 10 0" stroke="#232946" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M100 76q18 8 38 0l-2 8q-18 6-34 0z" fill="#f2c14e"/>
+      <path d="M132 82l3 9M138 81l3 8" stroke="#f2c14e" stroke-width="3" stroke-linecap="round"/>
+      <path d="M78 14c-2-5-11-4-11 2 0 5 6 7 11 11 5-4 11-6 11-11 0-6-9-7-11-2z" fill="#c73e54" transform="rotate(-8 78 20)"/>
     </svg>
     <div><h1>Date Bloom <span>💘</span></h1><p id="tagline"></p></div>
   </div>
@@ -48,13 +63,26 @@
 
   <section id="view-home" class="view active">
     <div class="hero glass">
-      <div class="hero-emoji">🌸💌✨</div>
-      <h2 id="heroTitle"></h2><p id="heroText"></p>
-      <div class="row center">
-        <button class="btn primary" data-goto="poll" id="heroCta" type="button"></button>
-        <button class="btn" data-goto="ideas" id="heroCta2" type="button"></button>
+      <span class="tape tape-a" aria-hidden="true"></span><span class="tape tape-b" aria-hidden="true"></span>
+      <span class="sticker sticker-a" aria-hidden="true">بدون «هرجا تو بگی»!*</span>
+      <span class="sticker sticker-b" aria-hidden="true">est. همین امروز</span>
+      <svg class="doodle doodle-arrow" viewBox="0 0 90 60" aria-hidden="true"><path d="M6 8c26 2 52 14 66 38M60 34l13 14-18 2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="hero-copy">
+        <p class="hero-kicker" id="heroKicker"></p>
+        <h2 id="heroTitle"></h2>
+        <svg class="doodle-underline" viewBox="0 0 320 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9c60-6 150-8 312-4" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
+        <p id="heroText"></p>
+        <div class="row hero-cta">
+          <button class="btn primary magnetic" data-goto="poll" id="heroCta" type="button"></button>
+          <button class="btn magnetic" data-goto="ideas" id="heroCta2" type="button"></button>
+        </div>
+        <p class="honest" id="honestNote"></p>
+        <p class="hero-footnote" id="heroFootnote"></p>
       </div>
-      <p class="honest" id="honestNote"></p>
+      <div class="hero-side" aria-hidden="true">
+        <div class="ticket-mini"><span>ADMIT&nbsp;TWO</span><b>💌</b><small>no. 001 — row: دل</small></div>
+        <div class="stamp-mini">پست<br>عشق ✉</div>
+      </div>
     </div>
     <div id="v2Home"></div>
     <div class="grid2">
@@ -166,7 +194,8 @@
   </section>
 </main>
 
-<footer class="glass"><span id="footerText"></span></footer>
+<footer class="glass"><span class="tape tape-c" aria-hidden="true"></span><span id="footerText"></span><span class="footer-sign" id="footerSign"></span></footer>
+<div id="v3Overlays"></div>
 <div id="toast" role="status"></div>
 <script src="script.js"></script>
 </body>
