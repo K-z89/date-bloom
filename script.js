@@ -1,6 +1,8 @@
 'use strict';
 /* Date Bloom — no server: polls/responses travel inside URL hash; care data in localStorage. */
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* v4 multi-page: sections live on different pages, so $ returns a detached
+   stub for anything not on this page instead of crashing the core. */
+const $=s=>document.querySelector(s)||document.createElement('div'), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem('bloom:'+k);return v?JSON.parse(v):d}catch(e){return d}},
  set(k,v){try{localStorage.setItem('bloom:'+k,JSON.stringify(v))}catch(e){}}};
 let lang=store.get('lang','fa');
@@ -145,8 +147,15 @@ const themeSel=$('#themeSel');THEMES.forEach(([v,l])=>themeSel.add(new Option(l,
 themeSel.value=store.get('theme','blush');document.body.dataset.theme=themeSel.value;
 themeSel.onchange=()=>{document.body.dataset.theme=themeSel.value;store.set('theme',themeSel.value)};
 /* tabs */
-function goto(v){$$('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
- $$('.view').forEach(s=>s.classList.toggle('active',s.id==='view-'+v));window.scrollTo({top:0,behavior:'smooth'})}
+const PAGE_HREF={home:'index.html',poll:'index.html#poll',care:'care.html',ideas:'ideas.html',
+ memories:'memories.html',calendar:'calendar.html',about:'about.html'};
+function goto(v){
+ const here=document.body.dataset.page||'home';
+ const local=(here==='home'&&(v==='home'||v==='poll'))||here===v;
+ if(!local&&PAGE_HREF[v]){location.href=PAGE_HREF[v];return}
+ $$('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+ $$('.view').forEach(s=>s.classList.toggle('active',s.id==='view-'+v));
+ window.scrollTo({top:0,behavior:'smooth'})}
 $$('#tabs button').forEach(b=>b.onclick=()=>goto(b.dataset.view));
 $$('[data-goto]').forEach(b=>b.onclick=()=>goto(b.dataset.goto));
 /* ---------- poll builder ---------- */
@@ -185,7 +194,7 @@ function pollObject(){return{v:1,type:'poll',name:$('#pollName').value.trim(),pa
  days:[...selDays].sort(),lang}}
 $('#pollCreate').onclick=()=>{
  if(!selPlaces.size)return toast(t('needPlace'));if(!selDays.size)return toast(t('needDay'));
- const poll=pollObject(),link=location.origin+location.pathname+'#p='+encode(poll);
+ const poll=pollObject(),link=location.origin+location.pathname.replace(/[^/]*$/,'index.html')+'#p='+encode(poll);
  $('#pollLink').value=link;$('#pollResult').hidden=false;confetti();
  const saved=store.get('polls',[]);saved.unshift({at:Date.now(),link,q:poll.q});store.set('polls',saved.slice(0,10));renderSavedPolls()};
 $('#pollCopy').onclick=()=>copyText($('#pollLink').value);
@@ -243,7 +252,7 @@ function renderInvite(poll){
   if(!ranked.length)return toast(t('needRank'));if(!days.size)return toast(t('needDayAns'));
   const resp={v:1,type:'response',poll,ranked,days:[...days].sort(),note:$('#invNote').value.trim(),
    mood,excite:+$('#invExcite').value,at:Date.now()};
-  const link=location.origin+location.pathname+'#r='+encode(resp);
+  const link=location.origin+location.pathname.replace(/[^/]*$/,'index.html')+'#r='+encode(resp);
   $('#invLink').value=link;$('#invResult').hidden=false;confetti();
   store.set('lastResponse',resp);
   $('#invCopy').onclick=()=>copyText(link);
@@ -484,7 +493,7 @@ placeCard=function(p,sel,rank){const f=favs().has(p.id);
 let wizStep=1;
 function renderWizard(){$$('[data-step]').forEach(s=>s.hidden=+s.dataset.step!==wizStep);
  const bar=$('#wizardProgress');bar.setAttribute('aria-valuenow',wizStep);
- bar.querySelector('i').style.width=(wizStep/3*100)+'%';
+ (bar.querySelector('i')||bar).style.width=(wizStep/3*100)+'%';
  $('#wizLabel').textContent=v2('step')+' '+wizStep+' / 3';
  $('#wizPrev').textContent=v2('prev');$('#wizNext').textContent=v2('next');
  $('#wizPrev').disabled=wizStep===1;$('#wizNext').disabled=wizStep===3}
@@ -516,7 +525,7 @@ function showQr(el,link){if(!el)return;
  el.innerHTML=`<img alt="QR" loading="lazy" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(link)}" onerror="this.remove()">
  <p class="muted">${v2('qrNote')}</p>`}
 $('#pollCreate').addEventListener('click',()=>setTimeout(()=>showQr($('#pollQr'),$('#pollLink').value),50));
-new MutationObserver(()=>{const l=$('#invLink');if(l&&l.value&&!$('#invQr')){const d=document.createElement('div');
+new MutationObserver(()=>{const l=$('#invLink');if(l&&l.value&&!document.querySelector('#invQr')){const d=document.createElement('div');
  d.id='invQr';d.className='qr';l.after(d);showQr(d,l.value)}}).observe(document.body,{childList:true,subtree:true});
 /* collect responses for analytics */
 function collectResponse(){const h=location.hash.slice(1);if(!h.startsWith('r='))return;
@@ -965,7 +974,7 @@ function decorateDashboard(){const sp=$('#special');if(!sp||sp.querySelector('.t
   <p><b>${esc(vals[0]||'')}</b></p><p>${esc(vals[1]||'')}</p><p>${esc(vals[2]||'')}</p>`;
  dash.after(stub);
  const row=sp.querySelector('.row.center.wrap');
- if(row&&!$('#printTicketBtn')){const b=document.createElement('button');
+ if(row&&!document.querySelector('#printTicketBtn')){const b=document.createElement('button');
   b.className='btn';b.id='printTicketBtn';b.type='button';b.textContent='🖨️ '+v3('printTicket');
   b.onclick=()=>window.print();row.appendChild(b)}}
 new MutationObserver(()=>decorateDashboard()).observe($('#special'),{childList:true});
@@ -1007,8 +1016,8 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeOverlays();return}
  if(tag==='input'||tag==='textarea'||tag==='select'||e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.key==='?'){showShortcuts();return}
- const views=['home','poll','care','ideas','memories'];
- if(e.key>='1'&&e.key<='5'){goto(views[+e.key-1]);return}
+ const views=['home','poll','care','ideas','memories','calendar','about'];
+ if(e.key>='1'&&e.key<='7'){goto(views[+e.key-1]);return}
  if(e.key.toLowerCase()==='l'){$('#langBtn').click();return}
  if(e.key.toLowerCase()==='t'){const sel=$('#themeSel');
   sel.selectedIndex=(sel.selectedIndex+1)%sel.options.length;
@@ -1061,4 +1070,4 @@ document.addEventListener('click',e=>{
  sk.innerHTML='<div class="sk-card"><i></i><i></i><i></i><i></i></div>';
  document.body.appendChild(sk);
  setTimeout(()=>{sk.classList.add('gone');setTimeout(()=>sk.remove(),280);
-  if(!store.get('onboarded',false)&&!location.hash)showOnboarding(0)},reducedMotion?60:380)})();
+  if(!store.get('onboarded',false)&&!location.hash&&(document.body.dataset.page||'home')==='home')showOnboarding(0)},reducedMotion?60:380)})();
