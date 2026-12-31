@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-theme="blush">
+<body data-theme="blush" data-style="material">
 <canvas id="petals" aria-hidden="true"></canvas>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
@@ -28,6 +28,7 @@
     <div><h1>Date Bloom <span>💘</span></h1><p id="tagline"></p></div>
   </div>
   <div class="top-actions">
+    <select id="styleSel" aria-label="Design style"><option value="material">Material 3</option><option value="ios">iOS HIG</option><option value="minimal">Minimal</option></select>
     <select id="themeSel" aria-label="Theme"></select>
     <button id="langBtn" class="pill" type="button">EN</button>
   </div>
@@ -55,6 +56,7 @@
       </div>
       <p class="honest" id="honestNote"></p>
     </div>
+    <div id="v2Home"></div>
     <div class="grid2">
       <article class="card glass"><h3 id="dailyTitle"></h3><p id="dailyPrompt" class="big-note"></p>
         <textarea id="dailyAnswer" rows="2"></textarea>
@@ -75,23 +77,27 @@
   <section id="view-poll" class="view">
     <article class="card glass">
       <h2 id="pollTitle"></h2><p class="muted" id="pollSub"></p>
-      <div class="grid2 form">
+      <div class="wizard-progress" id="wizardProgress" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><i></i></div>
+      <div data-step="1"><div class="grid2 form">
         <label><span data-i18n="yourName"></span><input id="pollName" type="text"></label>
         <label><span data-i18n="partnerName"></span><input id="pollPartner" type="text"></label>
       </div>
       <label><span data-i18n="question"></span><input id="pollQuestion" type="text"></label>
-      <h3 data-i18n="pickPlaces"></h3>
+      </div><div data-step="2" hidden><h3 data-i18n="pickPlaces"></h3>
+      <div class="row wrap filters"><select id="fBudget" aria-label="Budget filter"></select><select id="fPlace" aria-label="Indoor outdoor filter"></select><select id="fDuration" aria-label="Duration filter"></select></div>
       <div class="chips" id="placeFilters"></div>
       <div class="places" id="placeGrid"></div>
       <div class="row wrap"><input id="customPlace" type="text"><button class="btn small" id="customPlaceAdd" type="button"></button></div>
-      <h3 data-i18n="pickDays"></h3>
+      </div><div data-step="3" hidden><h3 data-i18n="pickDays"></h3>
       <div class="days" id="dayGrid"></div>
       <div class="row wrap"><input id="customDay" type="datetime-local"><button class="btn small" id="customDayAdd" type="button"></button></div>
       <label><span data-i18n="note"></span><textarea id="pollNote" rows="2"></textarea></label>
-      <button class="btn primary big" id="pollCreate" type="button"></button>
+      <button class="btn primary big" id="pollCreate" type="button"></button></div>
+      <div class="row wizard-nav"><button class="btn small ghost" id="wizPrev" type="button">‹</button><span class="muted" id="wizLabel"></span><button class="btn small" id="wizNext" type="button">›</button></div>
       <div id="pollResult" class="result" hidden>
         <p id="pollReady"></p>
         <input id="pollLink" readonly>
+        <div id="pollQr" class="qr"></div>
         <div class="row wrap"><button class="btn small primary" id="pollCopy" type="button"></button>
         <button class="btn small" id="pollShare" type="button"></button>
         <button class="btn small ghost" id="pollPreview" type="button"></button></div>
@@ -99,7 +105,7 @@
       <hr>
       <h3 data-i18n="haveResponse"></h3>
       <div class="row wrap"><input id="responsePaste" type="text"><button class="btn small" id="responseOpen" type="button"></button></div>
-      <div id="savedPolls"></div>
+      <div id="savedPolls"></div><div id="v2Analytics"></div>
     </article>
   </section>
 
@@ -128,7 +134,7 @@
         <label><span data-i18n="personality"></span><select id="giftPersonality"></select></label>
         <button class="btn small primary" id="giftBtn" type="button"></button>
         <ul id="giftList" class="list"></ul></article>
-    </div>
+    </div><div id="v2Care"></div>
   </section>
 
   <section id="view-ideas" class="view">
@@ -147,15 +153,16 @@
         <button class="btn small" id="deckNext" type="button">›</button></div>
         <p class="muted center" id="deckCount"></p></article>
     </div>
-    <article class="card glass"><h3 id="allIdeasTitle"></h3><div class="places" id="allPlaces"></div></article>
+    <div id="v2Ideas"></div>
+    <article class="card glass"><h3 id="allIdeasTitle"></h3><div class="row wrap"><input id="ideaSearch" type="search"><select id="ideaVibe"></select><select id="ideaBudget"></select></div><div class="places" id="allPlaces"></div></article>
   </section>
 
   <section id="view-memories" class="view">
     <article class="card glass"><h3 id="memoryTitle"></h3>
       <div class="row wrap"><input id="memDate" type="date"><input id="memTitle" type="text"></div>
-      <textarea id="memText" rows="2"></textarea>
+      <textarea id="memText" rows="2"></textarea><input id="memTags" type="text">
       <button class="btn small primary" id="memAdd" type="button"></button>
-      <div id="timeline" class="timeline"></div></article>
+      <div class="row wrap"><input id="memSearch" type="search"></div><div id="timeline" class="timeline"></div><div id="v2Memories"></div></article>
   </section>
 </main>
 
