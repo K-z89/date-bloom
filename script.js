@@ -749,3 +749,316 @@ function renderV2(){fillFilters();renderWizard();renderHome2();renderCare2();ren
 const _applyLang=applyLang;
 applyLang=function(){_applyLang();renderV2()};
 collectResponse();renderV2();
+
+/* ================= Date Bloom v3 — paper, ink & a bit of wonk ================= */
+/* default theme: warm paper (only when user never picked one) */
+if(!store.get('theme',null)){store.set('theme','paper')}
+(function(){const sel=$('#themeSel');
+ if(![...sel.options].some(o=>o.value==='paper'))sel.prepend(new Option('📜 Paper & Ink','paper'));
+ sel.value=store.get('theme','paper');document.body.dataset.theme=sel.value})();
+
+/* ---- microcopy, rewritten like a person ---- */
+Object.assign(T.fa,{
+ tagline:'قرار بچین، بدون اون بحثِ همیشگیِ «کجا بریم؟»',
+ home:'خونه',poll:'قرار بچینیم',care:'هواشو داشته باش',ideas:'ایده ندارم!',memories:'خاطره‌ها',
+ heroTitle:'«هرجا تو بگی» دیگه تموم شد.',
+ heroText:'چند تا جا و چند تا روز رو می‌چینی، لینک رو می‌فرستی، اون رتبه‌بندی می‌کنه و جوابش برمی‌گرده. همین. بقیه‌ی صفحه هم برای روزاییه که قرار نیست ولی دلت می‌خواد یه کاری برای رابطه‌تون کرده باشی.',
+ heroCta:'بچینیم بریم ←',heroCta2:'اول یه ایده بده',
+ honest:'راستش رو بگم: سروری در کار نیست. همه‌چیز داخل خودِ لینکه؛ یعنی هرکی لینک رو داشته باشه می‌تونه ببینتش. فقط برای همون یه نفر بفرست.',
+ dailyTitle:'امروز چی‌ش خوب بود؟',dailySave:'بنویسش',saved:'نوشتمش، خیالت راحت',
+ dailyPh:'یه چیز کوچیک… لازم نیست شعر بگی',
+ complimentTitle:'یه تعریف، همین‌جوری',complimentBtn:'یکی دیگه',copy:'کپی کن',copied:'کپی شد، بفرستش',
+ moodTitle:'امروز چطورید، هر دوتون؟',moodMe:'من',moodPartner:'اون',
+ countTitle:'روزایی که نباید یادت بره',countName:'مثلاً: سالگردمون (آره همون)',add:'اضافه کن',
+ daysLeft:'روز مونده',today:'امروزه، بدو!',passed:'گذشت… سال بعد جبران کن',
+ pollTitle:'قرار رو بچین',pollSub:'سه قدمه. اسم‌ها، جاها، روزها. بعد لینک رو بفرست و منتظر جواب بمون — قسمت سختش همینه.',
+ yourName:'اسمت',partnerName:'اسم اون (اگه خواستی)',question:'چی ازش می‌پرسی؟',questionPh:'کجا بریم؟ این بار واقعاً انتخاب کن 😌',
+ pickPlaces:'کجاها رو می‌ذاری جلوش؟ (حداقل یکی)',pickDays:'کِی‌ها می‌تونی؟ (حداقل یکی)',
+ note:'یه جمله‌ی اضافه (اختیاری)',notePh:'مثلاً: دلم برات تنگ شده، بهانه‌ست فقط',
+ customPlacePh:'یه جای دیگه تو ذهنته؟ بنویس',customDayAdd:'این روز رو هم بذار',
+ createLink:'لینک رو بساز',needPlace:'یه جا رو حداقل انتخاب کن، قرار روی هوا نمی‌شه',
+ needDay:'روز رو هم بگو، وگرنه کی برید؟',
+ linkReady:'تمومه. این لینک مال اونه، بفرستش:',share:'بفرست',preview:'خودم ببینمش',
+ haveResponse:'جوابش برگشته؟ لینکش رو بچسبون اینجا',responsePh:'لینک جواب…',open:'بازش کن ببینم',
+ savedPolls:'قرارایی که قبلاً چیدی',
+ quizTitle:'زبان عشقش چیه اصلاً؟',quizStart:'بپرسیم ببینیم',quizResult:'ظاهراً اینه:',quizAgain:'از اول',
+ jarTitle:'شیشه‌ی چیزای خوب',jarPh:'یه چیز خوب بنویس، بنداز تو شیشه',jarDraw:'شانسی یکی بردار',
+ jarEmpty:'شیشه خالیه. یه چیزی بنداز توش، برای روزای گرفته‌ست.',
+ remindTitle:'یادآوری‌های کوچیک',remindPh:'یه یادآوری دیگه…',
+ bucketTitle:'لیست «یه روز با هم»',bucketPh:'یه آرزوی دونفره…',
+ apologyTitle:'خراب کردی؟ پیام عذرخواهی بساز',apologyWhat:'چی شد؟',apologyFeel:'اون چه حسی پیدا کرد؟',
+ apologyFix:'چطور جبرانش می‌کنی؟',apBuild:'بنویسش برام',
+ giftTitle:'هدیه چی بخرم؟',occasion:'مناسبت',budget:'چقدر می‌خوای خرج کنی؟',personality:'چجور آدمیه؟',giftBtn:'ایده بده',
+ genTitle:'چرخِ «نمی‌دونم کجا»',vibe:'چه حال‌وهوایی؟',weather:'هوا چطوره؟',genBtn:'بچرخونش',
+ genNone:'با این فیلترا هیچی درنیومد. یکی‌شو شل کن.',
+ deckTitle:'حرف بزنیم؟',shuffle:'یه کارت دیگه',
+ allIdeas:'همه‌ی ایده‌ها، یه جا',memoryTitle:'خاطره‌ها',memTitlePh:'اسم این خاطره چیه؟',
+ memTextPh:'چی شد؟ کجا بودید؟ چی‌ش یادت مونده؟',
+ footer:'سرور نداره، اکانت نمی‌خواد، تبلیغ هم نداره. فقط تو، اون، و یه لینک.',
+ inviteFrom:'یه دعوت از طرف',inviteQ:'کجا بریم، کِی بریم؟',
+ rankHint:'به ترتیب علاقه بزن روشون. اولی یعنی «همینو می‌خوام».',
+ dayHint:'روزایی که می‌تونی رو علامت بزن.',
+ yourNote:'یه چیزی هم براش بنویس',yourNotePh:'کوتاه هم باشه قبوله',
+ moodNow:'الان حالت چطوره؟',excitement:'چقدر ذوق داری؟ راستشو بگو',
+ sendAnswer:'جوابم رو بفرست',answerReady:'جوابت آماده‌ست. این لینک رو برگردون براش:',
+ needRank:'یه جا رو انتخاب کن حداقل',needDayAns:'یه روز رو هم بگو',
+ dashTitle:'جواب داد!',chosenPlace:'انتخابش',chosenDay:'روزی که گفت',
+ theirNote:'چی نوشته',theirMood:'حالش',exciteLevel:'ذوقش',countdown:'تا قرار',
+ addCal:'بذارش تو تقویم (.ics)',checklist:'قبل از رفتن، اینا یادت نره',
+ all:'همه',custom:'دلخواه',delete:'پاکش کن'});
+Object.assign(T.en,{
+ tagline:'Plan the date. Skip the “wherever you want” loop.',
+ home:'Home',poll:'Plan a date',care:'Look after them',ideas:'No ideas!',memories:'Memories',
+ heroTitle:'“Wherever you want” ends here.',
+ heroText:'You line up a few places and a few days, send the link, they rank them and send an answer back. That’s it. The rest of this page is for the days with no date planned, when you still want to do something kind for the two of you.',
+ heroCta:'Let’s plan it →',heroCta2:'Idea first, please',
+ honest:'Honest bit: there is no server. Everything lives inside the link itself, so anyone holding the link can read it. Send it to that one person.',
+ dailyTitle:'What was good about them today?',dailySave:'Write it down',saved:'Written. Safe with me.',
+ dailyPh:'One small thing. No poetry required.',
+ complimentTitle:'A compliment, just because',complimentBtn:'Another',copy:'Copy it',copied:'Copied — go send it',
+ moodTitle:'How are you two, today?',moodMe:'Me',moodPartner:'Them',
+ countTitle:'Dates you must not forget',countName:'e.g. Our anniversary (yes, that one)',add:'Add it',
+ daysLeft:'days to go',today:'It’s today. Run!',passed:'Gone… make it up next year',
+ pollTitle:'Line up the date',pollSub:'Three steps: names, places, days. Then send the link and wait for the answer — the hard part.',
+ yourName:'Your name',partnerName:'Their name (optional)',question:'What are you asking?',questionPh:'Where shall we go? Actually pick this time 😌',
+ pickPlaces:'Which places go on the list? (one at least)',pickDays:'When can you make it? (one at least)',
+ note:'One extra line (optional)',notePh:'e.g. I miss you, this is just an excuse',
+ customPlacePh:'Somewhere else in mind? Write it',customDayAdd:'Add this day too',
+ createLink:'Make the link',needPlace:'Pick at least one place — dates need a where',
+ needDay:'Pick a day too, or when are you going?',
+ linkReady:'Done. This link is theirs — send it:',share:'Send it',preview:'Let me see it first',
+ haveResponse:'Answer came back? Paste its link here',responsePh:'The answer link…',open:'Open it',
+ savedPolls:'Dates you lined up before',
+ quizTitle:'What is their love language, actually?',quizStart:'Let’s ask',quizResult:'Apparently:',quizAgain:'Start over',
+ jarTitle:'The jar of good things',jarPh:'Write a good thing, drop it in',jarDraw:'Draw one at random',
+ jarEmpty:'Jar’s empty. Drop something in — it’s for the grey days.',
+ remindTitle:'Small reminders',remindPh:'Another reminder…',
+ bucketTitle:'The “someday, together” list',bucketPh:'A two-person wish…',
+ apologyTitle:'Messed up? Draft the apology',apologyWhat:'What happened?',apologyFeel:'How did it land for them?',
+ apologyFix:'How will you make it right?',apBuild:'Write it for me',
+ giftTitle:'What gift, though?',occasion:'Occasion',budget:'How much are you spending?',personality:'What are they like?',giftBtn:'Give me ideas',
+ genTitle:'The “I don’t know where” wheel',vibe:'What mood?',weather:'What’s the weather doing?',genBtn:'Spin it',
+ genNone:'Nothing matches those filters. Loosen one.',
+ deckTitle:'Shall we talk?',shuffle:'Another card',
+ allIdeas:'Every idea, one place',memoryTitle:'Memories',memTitlePh:'What do you call this one?',
+ memTextPh:'What happened? Where were you? What stuck with you?',
+ footer:'No server, no account, no ads. Just you, them, and a link.',
+ inviteFrom:'An invitation from',inviteQ:'Where to, and when?',
+ rankHint:'Tap them in order of wanting. First tap = “this one, please”.',
+ dayHint:'Mark the days you can actually make.',
+ yourNote:'Write them a line too',yourNotePh:'Short is fine',
+ moodNow:'How are you right now?',excitement:'How excited? Honestly',
+ sendAnswer:'Send my answer',answerReady:'Your answer is ready. Send this link back:',
+ needRank:'Pick at least one place',needDayAns:'Pick a day too',
+ dashTitle:'They answered!',chosenPlace:'Their pick',chosenDay:'The day they said',
+ theirNote:'What they wrote',theirMood:'Their mood',exciteLevel:'Their excitement',countdown:'Until the date',
+ addCal:'Put it in the calendar (.ics)',checklist:'Before you leave, don’t forget',
+ all:'All',custom:'Custom',delete:'Delete it'});
+Object.assign(V2.fa,{profile:'شما دوتا',together:'روزه با همید',since:'از کِی با همید؟',streak:'زنجیره‌تون',
+ streakDays:'روز پشت سر هم',loveNote:'یادداشت امروز',newNote:'یکی دیگه',calendar:'تقویم‌تون',
+ analytics:'جوابا چی می‌گن',noResp:'هنوز جوابی نیومده. وقتی لینک جواب رو باز کنی، اینجا جمع می‌شن.',
+ mission:'مأموریت کوچیک امروز',newMission:'یه مأموریت دیگه',wall:'دیوار چیزای خوب',
+ checkin:'حال رابطه، این هفته',repair:'بعد از دلخوری، این قدم‌ها',needs:'نیاز و خواسته',
+ seasonal:'ایده‌ی این فصل',homeDates:'تو خونه هم می‌شه',longDist:'از راه دور هم می‌شه',
+ backup:'پشتیبان، برای روز مبادا',export:'دانلود پشتیبان',import:'برگردون از فایل'});
+Object.assign(V2.en,{profile:'You two',together:'days together',since:'Together since when?',streak:'Your streak',
+ streakDays:'days in a row',loveNote:'Today’s note',newNote:'Another one',calendar:'Your calendar',
+ analytics:'What the answers say',noResp:'No answers yet. Open an answer link and they gather here.',
+ mission:'Today’s tiny mission',newMission:'Another mission',wall:'The wall of good things',
+ checkin:'The relationship, this week',repair:'After a rough patch, these steps',needs:'Needs & wants',
+ seasonal:'Ideas for this season',homeDates:'At home counts too',longDist:'Long distance counts too',
+ backup:'Backup, for a rainy day',export:'Download backup',import:'Restore from file'});
+const V3={fa:{kicker:'دفترچه‌ی قرارهای دونفره — شماره‌ی ۱',
+ footnote:'*«هرجا تو بگی» یعنی هیچ‌کدوم‌تون انتخاب نکرده. ما اینجاییم که تمومش کنیم.',
+ sign:'— با دست نوشته شده، تقریباً. کیان و بلاب‌ها 🐻🧸',
+ printTicket:'چاپ بلیت قرار',trail:'دنباله‌ی قلب',trailOn:'قلب‌ها روشنن',trailOff:'قلب‌ها خاموشن',
+ emptyMem:'هنوز خاطره‌ای ننوشتی. اولین قرار، اولین خنده، همون عکس تار… از یه جا شروع کن.',
+ onbSkip:'ردش کن',onbNext:'بعدی',onbDone:'بزن بریم',
+ onb:[['سلام. این دفترچه‌ی شماست.','قرار می‌چینی، لینک می‌فرستی، اون انتخاب می‌کنه. بدون اون گفت‌وگوی بی‌پایانِ «کجا بریم؟» — «هرجا تو بگی».','💌'],
+ ['سرور؟ نداریم.','همه‌چیز داخل خود لینکه و بقیه‌ی چیزا فقط توی مرورگر خودت می‌مونه. یعنی خصوصی، ولی یعنی پشتیبان هم با خودته.','🔒'],
+ ['بقیه‌ش برای روزای عادیه.','شیشه‌ی چیزای خوب، یادداشت روزانه، خاطره‌ها… رابطه فقط قرار نیست؛ وسط هفته هم هست.','🌸']],
+ shortcuts:'میان‌برها',scRows:[['۱ تا ۵','رفتن به بخش‌ها'],['L','عوض کردن زبان'],['T','تم بعدی'],['?','همین پنجره'],['Esc','بستن پنجره‌ها']],
+ ticketTitle:'بلیت قرار',admit:'ورود برای دو نفر'},
+en:{kicker:'A two-person date notebook — no. 1',
+ footnote:'*“Wherever you want” means neither of you chose. We are here to end that.',
+ sign:'— written by hand, almost. Kian & the blobs 🐻🧸',
+ printTicket:'Print the date ticket',trail:'Heart trail',trailOn:'Hearts on',trailOff:'Hearts off',
+ emptyMem:'No memories written yet. The first date, the first laugh, that blurry photo… start somewhere.',
+ onbSkip:'Skip',onbNext:'Next',onbDone:'Let’s go',
+ onb:[['Hi. This is your notebook.','You line up a date, send a link, they choose. No more of that endless “where to?” — “wherever you want”.','💌'],
+ ['A server? We don’t have one.','Everything lives inside the link, and the rest stays in your browser. Private, yes — but backups are on you.','🔒'],
+ ['The rest is for ordinary days.','The jar of good things, daily notes, memories… a relationship is not just dates; it is midweek too.','🌸']],
+ shortcuts:'Shortcuts',scRows:[['1–5','Jump to a section'],['L','Switch language'],['T','Next theme'],['?','This window'],['Esc','Close windows']],
+ ticketTitle:'Date ticket',admit:'Admit two'}};
+const v3=k=>(V3[lang]&&V3[lang][k])||V3.en[k]||k;
+
+/* ---- illustrated place covers (layered SVG scenes, not emoji-on-gradient) ---- */
+const SCENE_PALETTES=[['#f7d9b0','#e4572e','#8c2f39'],['#cfe3c0','#7d9b76','#3f5a3a'],['#2e2a4f','#7d8cc4','#f2c14e'],
+ ['#f3e7cf','#c9a86a','#6b4f2a'],['#f6c9b8','#c73e54','#5e2430'],['#bfe0ea','#4a90a4','#1f4a5a'],['#e8d8f0','#9b7bb8','#4a3566']];
+const MOTIFS={
+ cup:'<path d="M38 44h34v16a12 12 0 0 1-12 12h-10A12 12 0 0 1 38 60z" fill="#fff7ea"/><path d="M72 48h6a8 8 0 0 1 0 16h-7" fill="none" stroke="#fff7ea" stroke-width="5"/><path d="M48 36c0-6 6-6 6-12M62 36c0-6 6-6 6-12" stroke="#fff7ea" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ blanket:'<path d="M22 70l34-16 34 16-34 14z" fill="#fff7ea"/><path d="M39 62l34 16M73 62L39 78M56 54v30" stroke="#c73e54" stroke-width="3"/><circle cx="56" cy="66" r="7" fill="#f2c14e"/>',
+ ticket:'<rect x="24" y="40" width="64" height="34" rx="5" fill="#fff7ea" transform="rotate(-6 56 57)"/><path d="M70 42v30" stroke="#8c2f39" stroke-width="3" stroke-dasharray="4 4" transform="rotate(-6 56 57)"/><path d="M34 57l10-8v16z" fill="#c73e54" transform="rotate(-6 56 57)"/>',
+ building:'<path d="M30 78V38l26-14 26 14v40z" fill="#fff7ea"/><path d="M24 40l32-18 32 18" fill="none" stroke="#fff7ea" stroke-width="6" stroke-linecap="round"/><rect x="48" y="56" width="16" height="22" fill="#8c2f39"/><circle cx="56" cy="44" r="5" fill="#f2c14e"/>',
+ skyline:'<path d="M14 80V50h14V36h14v20h12V28h16v30h14v22z" fill="#fff7ea" opacity=".92"/><g fill="#f2c14e"><rect x="20" y="58" width="5" height="5"/><rect x="48" y="40" width="5" height="5"/><rect x="66" y="48" width="5" height="5"/><rect x="34" y="44" width="5" height="5"/></g><circle cx="88" cy="24" r="9" fill="#f2c14e"/>',
+ wave:'<path d="M8 62c12-12 24-12 36 0s24 12 36 0 16-10 24-4v22H8z" fill="#fff7ea" opacity=".9"/><path d="M8 48c12-12 24-12 36 0s24 12 36 0" fill="none" stroke="#fff7ea" stroke-width="5" stroke-linecap="round"/><circle cx="84" cy="24" r="10" fill="#f2c14e"/>',
+ book:'<path d="M56 34c-8-7-20-8-30-4v42c10-4 22-3 30 4 8-7 20-8 30-4V30c-10-4-22-3-30 4z" fill="#fff7ea"/><path d="M56 34v42" stroke="#8c2f39" stroke-width="3"/><path d="M34 42c6-2 12-1 16 2M62 44c4-3 10-4 16-2" stroke="#c9a86a" stroke-width="3" fill="none" stroke-linecap="round"/>',
+ pot:'<path d="M34 46h44l-4 30a8 8 0 0 1-8 7H46a8 8 0 0 1-8-7z" fill="#fff7ea"/><rect x="30" y="38" width="52" height="9" rx="4" fill="#f2c14e"/><path d="M46 30c0-6 6-6 6-12M62 30c0-6 6-6 6-12" stroke="#fff7ea" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ dice:'<rect x="28" y="30" width="52" height="52" rx="12" fill="#fff7ea" transform="rotate(-8 54 56)"/><g fill="#c73e54"><circle cx="42" cy="44" r="5"/><circle cx="66" cy="44" r="5"/><circle cx="54" cy="56" r="5"/><circle cx="42" cy="68" r="5"/><circle cx="66" cy="68" r="5"/></g>',
+ mic:'<rect x="48" y="18" width="16" height="34" rx="8" fill="#fff7ea"/><path d="M38 42a18 18 0 0 0 36 0M56 60v14M42 80h28" stroke="#fff7ea" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M84 26v22M84 26l12-4v22" stroke="#f2c14e" stroke-width="4" fill="none"/><circle cx="80" cy="50" r="5" fill="#f2c14e"/><circle cx="92" cy="46" r="5" fill="#f2c14e"/>',
+ tree:'<path d="M56 82V56" stroke="#6b4f2a" stroke-width="7" stroke-linecap="round"/><circle cx="56" cy="38" r="24" fill="#fff7ea" opacity=".95"/><circle cx="36" cy="50" r="15" fill="#fff7ea" opacity=".8"/><circle cx="76" cy="50" r="15" fill="#fff7ea" opacity=".8"/><g fill="#c73e54"><circle cx="46" cy="34" r="3.4"/><circle cx="64" cy="44" r="3.4"/><circle cx="56" cy="26" r="3.4"/></g>',
+ cake:'<path d="M28 82V58h56v24z" fill="#fff7ea"/><path d="M28 58c8 8 14-4 22 2s14-6 20 0 10 2 14-2v-8H28z" fill="#c73e54"/><path d="M56 50V36" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><circle cx="56" cy="31" r="5" fill="#f2c14e"/>',
+ camera:'<rect x="24" y="38" width="64" height="42" rx="8" fill="#fff7ea"/><path d="M42 38l6-10h16l6 10" fill="#fff7ea"/><circle cx="56" cy="59" r="13" fill="#33231d"/><circle cx="56" cy="59" r="7" fill="#7d8cc4"/><circle cx="79" cy="47" r="3" fill="#c73e54"/>',
+ lotus:'<path d="M56 76c-16 0-28-10-30-26 12 0 22 6 30 16 8-10 18-16 30-16-2 16-14 26-30 26z" fill="#fff7ea"/><path d="M56 70c-7-8-9-18-6-30 8 6 12 14 12 24 0-10 4-18 12-24 3 12 1 22-6 30z" fill="#f2a18e"/><path d="M22 84c22 6 46 6 68 0" stroke="#fff7ea" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ stars:'<circle cx="86" cy="26" r="11" fill="#f2c14e"/><circle cx="81" cy="22" r="10" fill="#2e2a4f"/><g fill="#fff7ea"><path d="M28 24l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M56 52l2.4 6.4L65 61l-6.6 2.6L56 70l-2.4-6.4L47 61l6.6-2.6z"/><circle cx="40" cy="70" r="3"/><circle cx="78" cy="66" r="2.6"/></g><path d="M14 88c24-14 60-14 84 0v8H14z" fill="#fff7ea" opacity=".85"/>',
+ bag:'<path d="M32 42h48l-5 42H37z" fill="#fff7ea"/><path d="M44 42a12 12 0 0 1 24 0" fill="none" stroke="#fff7ea" stroke-width="6"/><path d="M56 56c-2-5-12-4-12 2 0 5 7 8 12 12 5-4 12-7 12-12 0-6-10-7-12-2z" fill="#c73e54"/>',
+ boat:'<path d="M56 20v40M56 24l24 30H56zM56 34L38 54h18z" fill="#fff7ea"/><path d="M24 66h64l-9 14H34z" fill="#8c2f39"/><path d="M12 88c10-7 20-7 30 0s20 7 30 0 16-6 24-2" stroke="#fff7ea" stroke-width="4" fill="none" stroke-linecap="round"/>',
+ flower:'<g><circle cx="56" cy="34" r="11" fill="#f2a18e"/><circle cx="38" cy="48" r="11" fill="#f6c9b8"/><circle cx="74" cy="48" r="11" fill="#f6c9b8"/><circle cx="45" cy="64" r="11" fill="#f2a18e"/><circle cx="67" cy="64" r="11" fill="#f2a18e"/><circle cx="56" cy="50" r="9" fill="#f2c14e"/></g><path d="M56 72v16" stroke="#4c7a4f" stroke-width="5" stroke-linecap="round"/>',
+ car:'<path d="M18 66l8-22a8 8 0 0 1 8-5h40a8 8 0 0 1 8 5l8 22v14H78a10 10 0 0 0-20 0H50a10 10 0 0 0-20 0H18z" fill="#fff7ea"/><path d="M34 46h20v12H29zM60 46h16l6 12H60z" fill="#7d8cc4"/><circle cx="40" cy="80" r="7" fill="#33231d"/><circle cx="68" cy="80" r="7" fill="#33231d"/>',
+ palette:'<path d="M56 24a32 30 0 1 0 14 56c8 0 6-10 13-12 8-2 13-8 13-17C96 34 78 24 56 24z" fill="#fff7ea"/><g><circle cx="40" cy="42" r="6" fill="#c73e54"/><circle cx="60" cy="36" r="6" fill="#f2c14e"/><circle cx="76" cy="50" r="6" fill="#7d9b76"/><circle cx="42" cy="62" r="6" fill="#7d8cc4"/></g>',
+ heart:'<path d="M56 80C34 62 24 50 24 38c0-10 8-16 16-16 7 0 13 4 16 10 3-6 9-10 16-10 8 0 16 6 16 16 0 12-10 24-32 42z" fill="#fff7ea"/>'};
+const MOTIF_BY_ID={cafe:'cup',tea:'cup',coffeehome:'cup',hotpot:'pot',sushi:'pot',cooking:'pot',picnic:'blanket',
+ cinema:'ticket',theatre:'ticket',ballet:'ticket',comedy:'mic',concert:'mic',karaoke:'mic',museum:'building',
+ planetarium:'stars',observatory:'stars',stars:'stars',rooftop:'skyline',oldtown:'skyline',beach:'wave',lake:'wave',
+ waterfall:'wave',boat:'boat',bookstore:'book',library:'book',poetry:'book',game:'dice',puzzle:'dice',lego:'dice',
+ escape:'dice',bowling:'dice',mini:'dice',arcade:'dice',walk:'tree',hike:'tree',bike:'tree',run:'tree',yoga:'lotus',
+ spa:'lotus',dessert:'cake',baking:'cake',chocolate:'cake',brunch:'cake',breakfast:'cake',photo:'camera',
+ market:'bag',farmers:'bag',thrift:'bag',garden:'flower',perfume:'flower',drive:'car',train:'car',art:'palette',
+ paintnight:'palette',pottery:'palette',aquarium:'wave',zoo:'tree',vinyl:'mic',moviehome:'ticket',dance:'mic',
+ stargarden:'stars',snow:'stars',rainwalk:'wave',wine:'tree'};
+function sceneSvg(p){const pal=SCENE_PALETTES[(p.id.charCodeAt(0)+p.id.length)%SCENE_PALETTES.length];
+ const motif=MOTIFS[MOTIF_BY_ID[p.id]||'heart'];
+ return `<svg viewBox="0 0 112 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <rect width="112" height="96" fill="${pal[0]}"/><circle cx="92" cy="18" r="13" fill="${pal[2]}" opacity=".35"/>
+ <path d="M0 78c20-12 38-14 56-6s38 6 56-4v28H0z" fill="${pal[1]}" opacity=".55"/>
+ <path d="M0 88c24-10 44-10 66-4s34 4 46-2v14H0z" fill="${pal[2]}" opacity=".5"/>
+ <g transform="translate(0,-2)">${motif}</g></svg>`}
+placeCard=function(p,sel,rank){const f=favs().has(p.id);
+ return `<button type="button" class="place tilt ${sel?'sel':''}" data-place="${esc(p.id)}" aria-pressed="${!!sel}">
+ ${rank?`<span class="rank">${rank}</span>`:''}<span class="fav" aria-hidden="true">${f?'⭐':''}</span>
+ <span class="cover">${sceneSvg(p)}</span><b>${esc(placeName(p))}</b>
+ <span class="tags">${VIBES[lang][p.vibe]||''} · ${BUDGETS[lang][p.budget]||''} · ${p.indoor?v2('indoor'):v2('outdoor')}</span>
+ <span class="vibe-meter" title="vibe ${p.vibeScore||70}%"><i style="width:${p.vibeScore||70}%"></i></span></button>`};
+
+/* polaroid cover + human empty state */
+const _renderTimeline2=renderTimeline2;
+renderTimeline2=function(){_renderTimeline2();
+ $$('#timeline article').forEach((a,i)=>{const cov=a.querySelector('.mem-cover');
+  if(cov)cov.innerHTML=sceneSvg(PLACES[(i*7+3)%PLACES.length])});
+ const tl=$('#timeline');
+ if(tl&&!store.get('memories',[]).length)
+  tl.innerHTML=`<div class="empty-state"><svg viewBox="0 0 140 100" aria-hidden="true">
+   <rect x="18" y="14" width="72" height="66" rx="4" fill="none" stroke="currentColor" stroke-width="3" transform="rotate(-5 54 47)"/>
+   <path d="M28 66l18-20 14 14 10-9 14 15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+   <circle cx="40" cy="30" r="5" fill="currentColor"/>
+   <path d="M104 30c-2-6-13-5-13 2 0 6 7 9 13 14 6-5 13-8 13-14 0-7-11-8-13-2z" fill="currentColor" opacity=".75"/>
+   <path d="M96 66c8 2 14 8 18 16M106 76l9 8-12 1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+   <p>${v3('emptyMem')}</p></div>`};
+renderTimeline=renderTimeline2;
+
+/* dashboard ticket stub + print */
+function decorateDashboard(){const sp=$('#special');if(!sp||sp.querySelector('.ticket-stub'))return;
+ const dash=sp.querySelector('.dash');if(!dash)return;
+ const vals=[...dash.querySelectorAll('.v')].map(x=>x.textContent.trim());
+ const stub=document.createElement('div');stub.className='ticket-stub';
+ stub.innerHTML=`<span class="stub-side">${v3('admit')}</span><h4>🎟️ ${v3('ticketTitle')}</h4>
+  <p><b>${esc(vals[0]||'')}</b></p><p>${esc(vals[1]||'')}</p><p>${esc(vals[2]||'')}</p>`;
+ dash.after(stub);
+ const row=sp.querySelector('.row.center.wrap');
+ if(row&&!$('#printTicketBtn')){const b=document.createElement('button');
+  b.className='btn';b.id='printTicketBtn';b.type='button';b.textContent='🖨️ '+v3('printTicket');
+  b.onclick=()=>window.print();row.appendChild(b)}}
+new MutationObserver(()=>decorateDashboard()).observe($('#special'),{childList:true});
+
+/* hero/footer copy that lives outside T */
+function renderV3Copy(){const k=$('#heroKicker');if(k)k.textContent=v3('kicker');
+ const f=$('#heroFootnote');if(f)f.textContent=v3('footnote');
+ const s=$('#footerSign');if(s)s.textContent=v3('sign');
+ const st=document.querySelector('.sticker-a');
+ if(st)st.textContent=lang==='fa'?'بدون «هرجا تو بگی»!*':'no “wherever you want”!*';
+ const sb=document.querySelector('.sticker-b');
+ if(sb)sb.textContent=lang==='fa'?'از همین امروز':'est. today, probably'}
+const _applyLang3=applyLang;
+applyLang=function(){_applyLang3();renderV3Copy()};
+applyLang();
+
+/* ---- onboarding (once, skippable) + shortcuts ---- */
+function closeOverlays(){$('#v3Overlays').innerHTML=''}
+function showOnboarding(step=0){const cards=v3('onb');const[title,text,art]=cards[step];
+ $('#v3Overlays').innerHTML=`<div class="v3-backdrop" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+ <div class="v3-sheet"><span class="tape" aria-hidden="true"></span>
+ <div class="onb-art">${art}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>
+ <div class="onb-dots">${cards.map((_,i)=>`<i class="${i===step?'on':''}"></i>`).join('')}</div>
+ <div class="row" style="justify-content:space-between">
+ <button class="btn small ghost" id="onbSkip" type="button">${v3('onbSkip')}</button>
+ <button class="btn small primary" id="onbNext" type="button">${step===cards.length-1?v3('onbDone'):v3('onbNext')}</button>
+ </div></div></div>`;
+ const done=()=>{store.set('onboarded',true);closeOverlays();confettiHearts(14)};
+ $('#onbSkip').onclick=done;
+ $('#onbNext').onclick=()=>step===cards.length-1?done():showOnboarding(step+1);
+ $('#onbNext').focus()}
+function showShortcuts(){$('#v3Overlays').innerHTML=`<div class="v3-backdrop" role="dialog" aria-modal="true" aria-label="${v3('shortcuts')}">
+ <div class="v3-sheet"><span class="tape" aria-hidden="true"></span><h2>⌨️ ${v3('shortcuts')}</h2>
+ <div class="shortcut-rows">${v3('scRows').map(([k,d])=>`<div><span>${esc(d)}</span><kbd>${esc(k)}</kbd></div>`).join('')}</div>
+ <button class="btn small primary" id="scClose" type="button">${v3('onbDone')}</button></div></div>`;
+ $('#scClose').onclick=closeOverlays;$('#scClose').focus()}
+document.addEventListener('keydown',e=>{
+ const tag=(e.target.tagName||'').toLowerCase();
+ if(e.key==='Escape'){closeOverlays();return}
+ if(tag==='input'||tag==='textarea'||tag==='select'||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==='?'){showShortcuts();return}
+ const views=['home','poll','care','ideas','memories'];
+ if(e.key>='1'&&e.key<='5'){goto(views[+e.key-1]);return}
+ if(e.key.toLowerCase()==='l'){$('#langBtn').click();return}
+ if(e.key.toLowerCase()==='t'){const sel=$('#themeSel');
+  sel.selectedIndex=(sel.selectedIndex+1)%sel.options.length;
+  sel.dispatchEvent(new Event('change'));toast(sel.options[sel.selectedIndex].text)}});
+
+/* ---- micro-interactions: magnetic, tilt, cursor hearts, haptics ---- */
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer=matchMedia('(pointer: fine)').matches;
+function confettiHearts(n=26){if(reducedMotion)return;
+ for(let i=0;i<n;i++){const s=document.createElement('span');s.className='confetti-heart';
+  s.textContent=['♥','♡','✿','✦'][i%4];s.style.left=Math.random()*100+'vw';
+  s.style.fontSize=(13+Math.random()*20)+'px';s.style.animationDuration=(1.7+Math.random()*1.7)+'s';
+  s.style.color=['#c73e54','#e4572e','#f2c14e','#7d9b76'][i%4];
+  document.body.appendChild(s);setTimeout(()=>s.remove(),3600)}}
+const _confetti=confetti;confetti=function(){_confetti();confettiHearts(18)};
+if(finePointer&&!reducedMotion){
+ document.addEventListener('pointermove',e=>{
+  const m=e.target.closest&&e.target.closest('.magnetic');
+  $$('.magnetic').forEach(b=>{if(b!==m)b.style.transform=''});
+  if(m){const r=m.getBoundingClientRect();
+   m.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.14}px,${(e.clientY-r.top-r.height/2)*.22}px) rotate(-.5deg)`}
+  const card=e.target.closest&&e.target.closest('.place.tilt');
+  if(card){const r=card.getBoundingClientRect();
+   const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+   card.style.transform=`perspective(640px) rotateY(${x*9}deg) rotateX(${-y*9}deg) translateY(-4px)`}});
+ document.addEventListener('pointerout',e=>{
+  const card=e.target.closest&&e.target.closest('.place.tilt');
+  if(card&&!card.contains(e.relatedTarget))card.style.transform=''});
+ let lastHeart=0;
+ document.addEventListener('pointermove',e=>{
+  if(!store.get('trail',true))return;const now=performance.now();
+  if(now-lastHeart<90)return;lastHeart=now;
+  const h=document.createElement('span');h.className='cursor-heart';h.textContent='♥';
+  h.style.left=e.clientX+'px';h.style.top=e.clientY+'px';
+  h.style.fontSize=(10+Math.random()*9)+'px';
+  document.body.appendChild(h);setTimeout(()=>h.remove(),920)})}
+(function(){const btn=document.createElement('button');btn.className='pill';btn.type='button';btn.id='trailBtn';
+ const paint=()=>{btn.textContent='♥ '+(store.get('trail',true)?v3('trailOn'):v3('trailOff'));
+  btn.setAttribute('aria-pressed',String(!!store.get('trail',true)))};
+ btn.onclick=()=>{store.set('trail',!store.get('trail',true));paint()};
+ paint();$('.top-actions').appendChild(btn);
+ const sc=document.createElement('button');sc.className='pill';sc.type='button';sc.textContent='?';
+ sc.setAttribute('aria-label',v3('shortcuts'));sc.onclick=showShortcuts;
+ $('.top-actions').appendChild(sc)})();
+document.addEventListener('click',e=>{
+ if(e.target.closest&&e.target.closest('button')&&navigator.vibrate)navigator.vibrate(8)});
+
+/* brief paper skeleton, then onboarding for first-timers */
+(function(){const sk=document.createElement('div');sk.className='skeleton';sk.setAttribute('aria-hidden','true');
+ sk.innerHTML='<div class="sk-card"><i></i><i></i><i></i><i></i></div>';
+ document.body.appendChild(sk);
+ setTimeout(()=>{sk.classList.add('gone');setTimeout(()=>sk.remove(),280);
+  if(!store.get('onboarded',false)&&!location.hash)showOnboarding(0)},reducedMotion?60:380)})();
