@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Date Bloom 💘</title>
+<meta name="description" content="Plan cute dates, share a personal poll link, and care for your relationship.">
+<meta name="theme-color" content="#ff8fab">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="blush">
+<canvas id="petals" aria-hidden="true"></canvas>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="top glass">
+  <div class="brand">
+    <svg class="mascot" viewBox="0 0 120 70" aria-hidden="true">
+      <ellipse cx="38" cy="42" rx="26" ry="24" fill="#ffb3c6"/><circle cx="20" cy="22" r="9" fill="#ffb3c6"/><circle cx="56" cy="22" r="9" fill="#ffb3c6"/>
+      <circle cx="30" cy="40" r="3" fill="#40232e"/><circle cx="46" cy="40" r="3" fill="#40232e"/><ellipse cx="24" cy="48" rx="5" ry="3" fill="#ff8fab"/><ellipse cx="52" cy="48" rx="5" ry="3" fill="#ff8fab"/>
+      <path d="M34 49q4 4 8 0" stroke="#40232e" fill="none" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="84" cy="42" rx="26" ry="24" fill="#b8c0ff"/><circle cx="66" cy="22" r="9" fill="#b8c0ff"/><circle cx="102" cy="22" r="9" fill="#b8c0ff"/>
+      <circle cx="76" cy="40" r="3" fill="#232946"/><circle cx="92" cy="40" r="3" fill="#232946"/><ellipse cx="70" cy="48" rx="5" ry="3" fill="#ffafcc"/><ellipse cx="98" cy="48" rx="5" ry="3" fill="#ffafcc"/>
+      <path d="M80 49q4 4 8 0" stroke="#232946" fill="none" stroke-width="2" stroke-linecap="round"/>
+      <path d="M60 18c-3-6-14-4-14 3 0 6 8 9 14 14 6-5 14-8 14-14 0-7-11-9-14-3z" fill="#ff4d6d"/>
+    </svg>
+    <div><h1>Date Bloom <span>💘</span></h1><p id="tagline"></p></div>
+  </div>
+  <div class="top-actions">
+    <select id="themeSel" aria-label="Theme"></select>
+    <button id="langBtn" class="pill" type="button">EN</button>
+  </div>
+</header>
+
+<nav class="tabs glass" id="tabs" aria-label="Sections">
+  <button data-view="home" class="active" type="button"></button>
+  <button data-view="poll" type="button"></button>
+  <button data-view="care" type="button"></button>
+  <button data-view="ideas" type="button"></button>
+  <button data-view="memories" type="button"></button>
+</nav>
+
+<main>
+  <!-- Partner / response special views injected here -->
+  <section id="special"></section>
+
+  <section id="view-home" class="view active">
+    <div class="hero glass">
+      <div class="hero-emoji">🌸💌✨</div>
+      <h2 id="heroTitle"></h2><p id="heroText"></p>
+      <div class="row center">
+        <button class="btn primary" data-goto="poll" id="heroCta" type="button"></button>
+        <button class="btn" data-goto="ideas" id="heroCta2" type="button"></button>
+      </div>
+      <p class="honest" id="honestNote"></p>
+    </div>
+    <div class="grid2">
+      <article class="card glass"><h3 id="dailyTitle"></h3><p id="dailyPrompt" class="big-note"></p>
+        <textarea id="dailyAnswer" rows="2"></textarea>
+        <button class="btn small" id="dailySave" type="button"></button><p class="muted" id="dailySaved"></p></article>
+      <article class="card glass"><h3 id="complimentTitle"></h3><p id="complimentText" class="big-note"></p>
+        <div class="row"><button class="btn small" id="complimentBtn" type="button"></button>
+        <button class="btn small ghost" id="complimentCopy" type="button"></button></div></article>
+      <article class="card glass"><h3 id="moodTitle"></h3>
+        <label id="moodMeLabel"></label><div class="moods" id="moodMe"></div>
+        <label id="moodPartnerLabel"></label><div class="moods" id="moodPartner"></div>
+        <p class="muted" id="moodSaved"></p></article>
+      <article class="card glass"><h3 id="countTitle"></h3><div id="countdowns"></div>
+        <div class="row wrap"><input id="countName" type="text"><input id="countDate" type="date">
+        <button class="btn small" id="countAdd" type="button"></button></div></article>
+    </div>
+  </section>
+
+  <section id="view-poll" class="view">
+    <article class="card glass">
+      <h2 id="pollTitle"></h2><p class="muted" id="pollSub"></p>
+      <div class="grid2 form">
+        <label><span data-i18n="yourName"></span><input id="pollName" type="text"></label>
+        <label><span data-i18n="partnerName"></span><input id="pollPartner" type="text"></label>
+      </div>
+      <label><span data-i18n="question"></span><input id="pollQuestion" type="text"></label>
+      <h3 data-i18n="pickPlaces"></h3>
+      <div class="chips" id="placeFilters"></div>
+      <div class="places" id="placeGrid"></div>
+      <div class="row wrap"><input id="customPlace" type="text"><button class="btn small" id="customPlaceAdd" type="button"></button></div>
+      <h3 data-i18n="pickDays"></h3>
+      <div class="days" id="dayGrid"></div>
+      <div class="row wrap"><input id="customDay" type="datetime-local"><button class="btn small" id="customDayAdd" type="button"></button></div>
+      <label><span data-i18n="note"></span><textarea id="pollNote" rows="2"></textarea></label>
+      <button class="btn primary big" id="pollCreate" type="button"></button>
+      <div id="pollResult" class="result" hidden>
+        <p id="pollReady"></p>
+        <input id="pollLink" readonly>
+        <div class="row wrap"><button class="btn small primary" id="pollCopy" type="button"></button>
+        <button class="btn small" id="pollShare" type="button"></button>
+        <button class="btn small ghost" id="pollPreview" type="button"></button></div>
+      </div>
+      <hr>
+      <h3 data-i18n="haveResponse"></h3>
+      <div class="row wrap"><input id="responsePaste" type="text"><button class="btn small" id="responseOpen" type="button"></button></div>
+      <div id="savedPolls"></div>
+    </article>
+  </section>
+
+  <section id="view-care" class="view">
+    <div class="grid2">
+      <article class="card glass"><h3 id="quizTitle"></h3><div id="quizBox"></div></article>
+      <article class="card glass"><h3 id="jarTitle"></h3>
+        <div class="jar" id="jarVisual">🫙<span id="jarCount"></span></div>
+        <div class="row wrap"><input id="jarInput" type="text"><button class="btn small" id="jarAdd" type="button"></button>
+        <button class="btn small ghost" id="jarDraw" type="button"></button></div>
+        <p id="jarDrawn" class="big-note"></p><ul id="jarList" class="list"></ul></article>
+      <article class="card glass"><h3 id="remindTitle"></h3><ul id="remindList" class="list checks"></ul>
+        <div class="row wrap"><input id="remindInput" type="text"><button class="btn small" id="remindAdd" type="button"></button></div></article>
+      <article class="card glass"><h3 id="bucketTitle"></h3><ul id="bucketList" class="list checks"></ul>
+        <div class="row wrap"><input id="bucketInput" type="text"><button class="btn small" id="bucketAdd" type="button"></button></div></article>
+      <article class="card glass"><h3 id="apologyTitle"></h3>
+        <label><span data-i18n="apologyWhat"></span><input id="apWhat" type="text"></label>
+        <label><span data-i18n="apologyFeel"></span><input id="apFeel" type="text"></label>
+        <label><span data-i18n="apologyFix"></span><input id="apFix" type="text"></label>
+        <button class="btn small primary" id="apBuild" type="button"></button>
+        <p id="apText" class="big-note"></p>
+        <button class="btn small ghost" id="apCopy" type="button"></button></article>
+      <article class="card glass"><h3 id="giftTitle"></h3>
+        <label><span data-i18n="occasion"></span><select id="giftOccasion"></select></label>
+        <label><span data-i18n="budget"></span><select id="giftBudget"></select></label>
+        <label><span data-i18n="personality"></span><select id="giftPersonality"></select></label>
+        <button class="btn small primary" id="giftBtn" type="button"></button>
+        <ul id="giftList" class="list"></ul></article>
+    </div>
+  </section>
+
+  <section id="view-ideas" class="view">
+    <div class="grid2">
+      <article class="card glass"><h3 id="genTitle"></h3>
+        <label><span data-i18n="vibe"></span><select id="genVibe"></select></label>
+        <label><span data-i18n="budget"></span><select id="genBudget"></select></label>
+        <label><span data-i18n="weather"></span><select id="genWeather"></select></label>
+        <div class="wheel" id="wheel">🎡</div>
+        <button class="btn primary big" id="genBtn" type="button"></button>
+        <p id="genResult" class="big-note"></p></article>
+      <article class="card glass"><h3 id="deckTitle"></h3>
+        <div class="deck" id="deckCard"></div>
+        <div class="row center"><button class="btn small" id="deckPrev" type="button">‹</button>
+        <button class="btn small primary" id="deckShuffle" type="button"></button>
+        <button class="btn small" id="deckNext" type="button">›</button></div>
+        <p class="muted center" id="deckCount"></p></article>
+    </div>
+    <article class="card glass"><h3 id="allIdeasTitle"></h3><div class="places" id="allPlaces"></div></article>
+  </section>
+
+  <section id="view-memories" class="view">
+    <article class="card glass"><h3 id="memoryTitle"></h3>
+      <div class="row wrap"><input id="memDate" type="date"><input id="memTitle" type="text"></div>
+      <textarea id="memText" rows="2"></textarea>
+      <button class="btn small primary" id="memAdd" type="button"></button>
+      <div id="timeline" class="timeline"></div></article>
+  </section>
+</main>
+
+<footer class="glass"><span id="footerText"></span></footer>
+<div id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>
